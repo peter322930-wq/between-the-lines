@@ -34,6 +34,7 @@ game/
     level.js、objective.js、spawner.js  關卡、過關條件、落石之類的機關
     render.js、ui.js、input.js          畫面、介面、滑鼠和觸控
     i18n/           五種語言
+  img/runner.png    火柴人跑步動畫（8 格，一格 76×96；網址加 #oldrunner 換回線條畫的火柴人）
   levels/           關卡 JSON（加關卡不用改程式，看 levels/README.md）
   vendor/           Matter.js 0.20.0（MIT）
 tests/

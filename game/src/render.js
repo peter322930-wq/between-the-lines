@@ -1,5 +1,8 @@
 // 畫面：Canvas 跟著外框大小（世界 1600×900 等比縮放置中，旁邊留白），紙張背景＋極簡線條
 // 效能：不會動的東西（紙、格線、地形、尖刺、終點、禁畫區）先畫進一張快取圖，每格只貼圖＋畫會動的東西
+// 火柴人跑步圖：一排 8 格、每格 76×96、上下約留 1 格透明（tools\make_runner.py 產生）；載不到或網址加 #oldrunner 就用下面畫線的
+const RUN = { img: new Image(), ok: false, n: 8, cw: 76, ch: 96, pad: 1, air: 3 }
+if (!/oldrunner/.test(location.hash)) { RUN.img.onload = () => { RUN.ok = true }; RUN.img.src = (window.BL_BASE || '') + 'img/runner.png?v=1' }
 export class Renderer {
   constructor (canvas, game) {
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.g = game
@@ -157,6 +160,13 @@ export class Renderer {
     ctx.save(); ctx.translate(x, y)
     if (s.state === 'dead') { if (s.deadWhy !== 'crush') ctx.rotate(Math.PI / 2 * s.dir); ctx.globalAlpha = 0.6 }
     if (s.dir < 0) ctx.scale(-1, 1)
+    if (RUN.ok) { // 12-29 主人：換成那 8 張跑步圖（走路照步伐換格、掉落固定一格、站著／過關用第 1 格）
+      if (s.state === 'dead' && s.deadWhy === 'crush') { ctx.scale(1, 0.45); ctx.translate(0, H * 0.6) }
+      const k = s.state === 'walk' ? Math.floor((((s.anim / (Math.PI * 2)) % 1) + 1) % 1 * RUN.n) : s.state === 'fall' ? RUN.air : 0
+      const D = H * RUN.ch / (RUN.ch - RUN.pad * 2), Wd = D * RUN.cw / RUN.ch
+      ctx.drawImage(RUN.img, k * RUN.cw, 0, RUN.cw, RUN.ch, -Wd / 2, H / 2 - D + RUN.pad * D / RUN.ch, Wd, D)
+      ctx.restore(); return
+    }
     ctx.strokeStyle = C.stick; ctx.lineWidth = 3; ctx.lineCap = 'round'
     const top = -H / 2, hip = 6, neck = top + 15
     const sw = s.state === 'walk' ? Math.sin(s.anim) : 0
