@@ -35,7 +35,9 @@ export class Stickman {
       if (this.grounded && !this.wallAhead && !this.hold) {
         // 沿著腳下的面走（上下坡都順）：n＝從身體指向地面的法向量，切線 t＝(n.y, -n.x)
         const n = this.groundN, t = { x: n.y, y: -n.x }
-        M.Body.setVelocity(b, { x: t.x * sp * this.dir, y: this.stepAhead ? -2.2 : t.y * sp * this.dir + 0.2 })
+        // 台階：直接把人抬到台階頂（只靠往上的速度，抬到一半就離地、會在原地上下彈）
+        if (this.stepAhead && this.stepTop < b.bounds.max.y) M.Body.translate(b, { x: this.dir * 1, y: this.stepTop - b.bounds.max.y - 0.5 })
+        M.Body.setVelocity(b, { x: t.x * sp * this.dir, y: this.stepAhead ? -0.5 : t.y * sp * this.dir + 0.2 })
         this.state = 'walk'
       } else if (this.grounded) {
         M.Body.setVelocity(b, { x: 0, y: b.velocity.y })
@@ -44,7 +46,7 @@ export class Stickman {
     } else if (this.state === 'win') {
       M.Body.setVelocity(b, { x: b.velocity.x * 0.8, y: b.velocity.y })
     }
-    this._c = { gn: { x: 0, y: 0 }, gk: 0, wall: false, step: false, spike: false, crush: false, harm: false, squeeze: false }
+    this._c = { gn: { x: 0, y: 0 }, gk: 0, wall: false, step: false, stepTop: Infinity, spike: false, crush: false, harm: false, squeeze: false }
   }
 
   _collect (ev) {
@@ -75,7 +77,9 @@ export class Stickman {
         // 腳邊的小台階（手畫的線接地面常有幾像素落差）跨上去，高的才當牆
         // 用對方整個物體的頂端判斷（以前用接觸點，直立的線底部也會被當成台階，貼著牆一直跳）
         const top = other.bounds.min.y
-        if (other.isStatic && me.bounds.max.y - top < C.stickman.stepH) this._c.step = true
+        // 手畫的線起點常比地面高一點：線的台階放寬到 stepLine（12-29 主人：第 8 關手畫過不了）
+        const lim = other.label === 'line' ? C.stickman.stepLine : C.stickman.stepH
+        if (other.isStatic && me.bounds.max.y - top < lim) { this._c.step = true; this._c.stepTop = Math.min(this._c.stepTop, top) }
         else this._c.wall = true
       }
     }
@@ -86,7 +90,7 @@ export class Stickman {
     this.grounded = c.gk > 0
     if (this.grounded) { const l = Math.hypot(c.gn.x, c.gn.y) || 1; this.groundN = { x: c.gn.x / l, y: c.gn.y / l } }
     this.wallAhead = c.wall
-    this.stepAhead = c.step && !c.wall
+    this.stepAhead = c.step && !c.wall; this.stepTop = c.stepTop
     if (this.alive && this.state !== 'win') {
       if (c.spike) this.die('spike')
       else if (c.harm) this.die('harm')
