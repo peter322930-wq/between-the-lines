@@ -55,6 +55,7 @@ export class Stickman {
       const a = p.bodyA.parent, o = p.bodyB.parent
       let other = null
       if (a === me) other = o; else if (o === me) other = a; else continue
+      const part = a === me ? p.bodyB : p.bodyA // 撞到的那一小塊（線是一整筆一個物體，台階高度要看那一小塊）
       if (p.isSensor || other.isSensor) continue
       if (!this._c) continue
       if (other.label === 'spike') { this._c.spike = true; continue }
@@ -76,10 +77,10 @@ export class Stickman {
       else if (n.x * this.dir > C.stickman.wallNx) {
         // 腳邊的小台階（手畫的線接地面常有幾像素落差）跨上去，高的才當牆
         // 用對方整個物體的頂端判斷（以前用接觸點，直立的線底部也會被當成台階，貼著牆一直跳）
-        const top = other.bounds.min.y
+        const top = (other.label === 'line' ? part : other).bounds.min.y
         // 手畫的線起點常比地面高一點：線的台階放寬到 stepLine（12-29 主人：第 8 關手畫過不了）
         const lim = other.label === 'line' ? C.stickman.stepLine : C.stickman.stepH
-        if (other.isStatic && me.bounds.max.y - top < lim) { this._c.step = true; this._c.stepTop = Math.min(this._c.stepTop, top) }
+        if ((other.isStatic || other.label === 'line') && me.bounds.max.y - top < lim) { this._c.step = true; this._c.stepTop = Math.min(this._c.stepTop, top) }
         else this._c.wall = true
       }
     }

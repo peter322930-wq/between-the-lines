@@ -1,8 +1,9 @@
 { "id": "l10", "nameKey": "level.l10.name", "size": { "w": 1600, "h": 900 },
   "spawn": { "x": 100, "y": 650, "dir": 1 }, "ink": 2600,
   "terrain": [ { "rect": [0, 650, 330, 250] }, { "rect": [530, 650, 470, 250] }, { "rect": [1000, 650, 180, 250] },
-    { "rect": [1180, 380, 420, 520] } ],
+    { "rect": [1180, 380, 420, 520] },
+    { "rect": [520, 560, 44, 18] }, { "rect": [866, 560, 44, 18] } ],
   "hazards": [ { "spikes": [1000, 620, 180, 30] } ],
   "spawners": [ { "area": [560, 900], "y": -40, "start": 0.5, "every": 0.15, "until": 40, "r": [16, 24], "seed": 10 } ],
   "goal": { "rect": [1450, 280, 110, 100] },
-  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.7, "three": 0.4 } }
+  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.75, "three": 0.45 } }

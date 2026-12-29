@@ -3,4 +3,4 @@
   "terrain": [ { "rect": [0, 600, 300, 300] }, { "rect": [430, 560, 170, 340] }, { "rect": [820, 620, 160, 280] },
     { "rect": [1060, 580, 120, 320] }, { "rect": [1340, 600, 260, 300] } ],
   "goal": { "rect": [1450, 500, 110, 100] },
-  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.7, "three": 0.4 } }
+  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.75, "three": 0.45 } }

@@ -3,4 +3,4 @@
   "terrain": [ { "rect": [0, 650, 1100, 250] }, { "rect": [1100, 800, 240, 100] }, { "rect": [1340, 650, 260, 250] } ],
   "items": [ [450, 622], [800, 470], [1170, 776] ],
   "goal": { "rect": [1440, 550, 110, 100] },
-  "objectives": [ { "type": "collect" }, { "type": "reach" } ], "stars": { "two": 0.7, "three": 0.4 } }
+  "objectives": [ { "type": "collect" }, { "type": "reach" } ], "stars": { "two": 0.8, "three": 0.5 } }

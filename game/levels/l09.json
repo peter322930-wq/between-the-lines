@@ -5,4 +5,4 @@
   "hazards": [ { "spikes": [600, 770, 160, 30] } ],
   "dynamic": [ { "box": [950, 590, 60, 60] }, { "ball": [1540, 418, 40], "crush": true, "density": 0.006 } ],
   "goal": { "rect": [1080, 550, 100, 100] },
-  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.7, "three": 0.4 } }
+  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.9, "three": 0.7 } }

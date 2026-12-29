@@ -3,7 +3,8 @@
 1. 複製一個 `lNN.json` 改內容，`id` 跟檔名一樣。
 2. 把 id 加進 `index.json` 的 `levels`（順序＝關卡順序）。
 3. 在每個語言檔（`src/i18n/*.js`）加 `level.<id>.name`。
-4. 在 `tests/solutions.js` 加一種驗證過的解法，Chrome 開 `index.html?fast=4` 跑 `__regress(N, N)`，確認能過、三星做得到。
+4. 12-29 起玩家畫的線有重力（按開始後會掉、停穩才定住），解法的線兩端都要架在東西上。
+5. 在 `tests/solutions.js` 加一種驗證過的解法，Chrome 開 `index.html?fast=4` 跑 `__regress(N, N)`，確認能過、三星做得到。
 
 世界座標 1600×900，左上 (0,0)，y 往下。`rect`＝[左, 上, 寬, 高]。
 

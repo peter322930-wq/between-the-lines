@@ -136,7 +136,7 @@ export class Renderer {
     // 玩家的線
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'
     ctx.strokeStyle = C.line; ctx.lineWidth = g.cfg.line.thick
-    for (const st of g.draw.strokes) { ctx.beginPath(); for (const s of st.segs) { ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y) } ctx.stroke() }
+    for (const st of g.draw.strokes) { if (st.gone) continue; ctx.beginPath(); for (const s of g.draw.worldSegs(st)) { ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y) } ctx.stroke() }
     const cur = g.draw.current
     if (cur && cur.pts.length > 1) { ctx.strokeStyle = C.linePreview; ctx.beginPath(); ctx.moveTo(cur.pts[0].x, cur.pts[0].y); for (const p of cur.pts) ctx.lineTo(p.x, p.y); ctx.stroke() }
     for (const s of g.sticks) this.stickman(s)

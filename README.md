@@ -4,7 +4,7 @@
 
 畫一條線，幫火柴人走到終點。
 
-你畫出來的線會變成真的地形：可以當橋、當斜坡、當牆、擋落石，也可以拿來推東西。火柴人自己會一直往前走，你只能用線幫他。
+你畫出來的線會變成有重量的實體（v1.3 起按開始後會受重力掉下來、停穩才定住，兩端要架在東西上）：可以當橋、當斜坡、當牆、擋落石，也可以拿來推東西。火柴人自己會一直往前走，你只能用線幫他。
 每關墨水有限，用越少墨水、越少筆畫過關星星越多。一共 10 關，另外有一個隨便畫的沙盒。
 
 我不會寫程式，這個遊戲是用 vibe coding 做的（我講要什麼、AI 寫，我自己玩、自己改方向）。
@@ -56,4 +56,4 @@ PolyForm Noncommercial 1.0.0，不可商用。個人、學習、非營利的改�
 
 ## English
 
-A 2D physics puzzle in the browser: draw a line, it becomes real terrain, and the stick figure walks on it to the goal. 10 levels + sandbox, 5 languages, Matter.js physics. Run with `cd game && python -m http.server 8000`. License: PolyForm Noncommercial 1.0.0 (source-available, non-commercial); Matter.js is MIT.
+A 2D physics puzzle in the browser: draw a line, it becomes a real object with weight (since v1.3 it falls under gravity and settles), and the stick figure walks on it to the goal. 10 levels + sandbox, 5 languages, Matter.js physics. Run with `cd game && python -m http.server 8000`. License: PolyForm Noncommercial 1.0.0 (source-available, non-commercial); Matter.js is MIT.

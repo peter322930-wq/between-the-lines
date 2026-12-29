@@ -2,4 +2,4 @@
   "spawn": { "x": 120, "y": 640, "dir": 1 }, "ink": 1300,
   "terrain": [ { "rect": [0, 640, 1600, 260] }, { "rect": [1000, 340, 600, 300] } ],
   "goal": { "rect": [1380, 240, 120, 100] },
-  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.7, "three": 0.4 } }
+  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.75, "three": 0.45 } }

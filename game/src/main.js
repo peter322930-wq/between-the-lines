@@ -121,7 +121,7 @@ class Game {
   placeAt (kind, p) { if (this.mode === 'sandbox') this.sandbox.place(kind, p) }
 
   _onStep (ms) {
-    this.spawner.step(ms)
+    this.spawner.step(ms); this.draw.step()
     if (this.mode === 'sandbox') { this.sandbox.step(ms); return }
     this.obj.step(ms)
     const s = this.stick.state
