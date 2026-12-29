@@ -1,0 +1,20 @@
+{
+  "id": "test_cliff",
+  "nameKey": "level.test.name",
+  "goalKey": "goal.reach",
+  "size": { "w": 1600, "h": 900 },
+  "spawn": { "x": 140, "y": 600, "dir": 1 },
+  "ink": 1000,
+  "terrain": [
+    { "rect": [0, 600, 520, 300] },
+    { "rect": [800, 600, 500, 300] },
+    { "poly": [[1080, 600], [1300, 500], [1300, 600]] },
+    { "rect": [1300, 500, 300, 400] }
+  ],
+  "hazards": [ { "spikes": [520, 860, 280, 40] } ],
+  "noDraw": [],
+  "dynamic": [],
+  "goal": { "rect": [1440, 400, 110, 100] },
+  "objectives": [ { "type": "reach" } ],
+  "stars": { "two": 0.7, "three": 0.4 }
+}

@@ -1,0 +1,93 @@
+/* 《一筆之間》：整個遊戲在 .bl-root 裡面（網站頁面上是一個區塊，全螢幕時蓋滿畫面） */
+.bl-root { --paper: #f4f1e8; --card: #fbf9f3; --blue: #2a6fdb; --green: #2a9d4b; position: relative; display: flex; flex-direction: column; background: #e9e5da; color: #222; border-radius: 12px; overflow: hidden; font-family: system-ui, "Noto Sans TC", "PingFang TC", sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; text-align: left; }
+.bl-root *, .bl-root *::before, .bl-root *::after { box-sizing: border-box; }
+.bl-root button { font: inherit; touch-action: manipulation; }
+.bl-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; width: 1em; height: 1em; }
+
+/* 遊戲中的工具列：寬螢幕一行，窄的自動換行 */
+.bl-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; }
+.bl-info { flex: 1 1 100px; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; font-size: 13px; color: #333; }
+.bl-info b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bl-info span { overflow-wrap: anywhere; }
+.bl-ink { position: relative; flex: 0 1 140px; min-width: 92px; height: 22px; border: 2px solid #333; border-radius: 11px; background: var(--card); overflow: hidden; }
+#blInkFill { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--blue); transition: width .1s; }
+#blInkFill.low { background: #d33; }
+#blInkTxt { position: relative; display: block; text-align: center; font-size: 12.5px; line-height: 18px; color: #111; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.bl-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+@media (max-height: 500px) { .bl-hud { padding: 4px 6px; gap: 4px 6px; } .bl-b { width: 38px; height: 38px; } .bl-b .bl-ic { width: 20px; height: 20px; } .bl-tools { gap: 4px; } }
+.bl-b { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 2px solid #333; border-radius: 10px; background: var(--card); color: #222; cursor: pointer; }
+.bl-b .bl-ic { width: 22px; height: 22px; }
+.bl-b.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.bl-b.main { background: var(--green); border-color: var(--green); color: #fff; }
+.bl-b.main.pause { background: #e0a100; border-color: #e0a100; }
+.bl-b:focus-visible, .bl-big:focus-visible, .bl-lv:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.bl-sb { display: none; }
+.bl-sandbox .bl-sb { display: inline-flex; }
+
+/* 畫布：16:9，太高就被螢幕高度限制（旁邊留白） */
+.bl-view { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100vh - var(--hudh, 56px) - 4px); max-height: calc(100svh - var(--hudh, 56px) - 4px); }
+#blCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* 全螢幕（或 iPhone 的假全螢幕） */
+.bl-root.bl-full { position: fixed; inset: 0; z-index: 10000; border-radius: 0; height: 100vh; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.bl-full .bl-view { flex: 1; aspect-ratio: auto; max-height: none; min-height: 0; }
+html.bl-noscroll, html.bl-noscroll body { overflow: hidden; }
+
+/* 選單（首頁、選關、設定）：蓋住整個遊戲區 */
+.bl-scr { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: auto; background: var(--paper); background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px); background-size: 28px 28px; }
+.bl-scr[hidden], .bl-msg[hidden], .bl-tip[hidden], .bl-toast[hidden] { display: none; }
+.bl-card { width: 100%; max-width: 440px; margin: auto; text-align: center; }
+.bl-card.wide { max-width: 760px; }
+.bl-logo { display: flex; justify-content: center; align-items: flex-end; height: 46px; }
+.bl-logo .bl-ic { width: 40px; height: 40px; stroke-width: 2.2; position: relative; z-index: 1; margin-bottom: 4px; }
+.bl-logo i { display: block; width: 110px; height: 6px; margin-left: -75px; background: var(--blue); border-radius: 3px; transform: rotate(-5deg); }
+.bl-title { margin: 2px 0 0; font-size: clamp(26px, 4.6vw, 40px); font-weight: 800; letter-spacing: .05em; line-height: 1.15; }
+.bl-sub { margin: 4px 0 12px; color: #555; font-size: 14px; }
+.bl-big { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 2px solid #333; border-radius: 12px; background: var(--card); color: #222; font-size: 16px; font-weight: 600; cursor: pointer; line-height: 1.2; }
+.bl-big .bl-ic { width: 20px; height: 20px; }
+.bl-big.main { background: var(--green); border-color: var(--green); color: #fff; }
+.bl-big.danger { border-color: #c33; color: #c33; width: 100%; margin-top: 14px; }
+#blHPlay { width: 100%; min-height: 54px; font-size: 19px; }
+#blHPlay small { font-size: 13px; font-weight: 400; opacity: .9; }
+.bl-row { display: flex; gap: 8px; margin-top: 8px; }
+.bl-row > .bl-big { flex: 1; min-width: 0; padding: 0 8px; }
+.bl-langs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 10px; }
+.bl-langs > .bl-ic { width: 18px; height: 18px; color: #666; margin-right: 2px; }
+.bl-langs button { min-height: 34px; padding: 0 10px; border: 1.5px solid #999; border-radius: 999px; background: transparent; color: #333; font-size: 13px; cursor: pointer; }
+.bl-langs button[aria-pressed="true"] { background: #333; border-color: #333; color: #fff; }
+.bl-foot { justify-content: space-between; align-items: center; font-size: 13px; color: #555; flex-wrap: wrap; }
+.bl-link { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: #333; text-decoration: underline; cursor: pointer; }
+.bl-label { margin: 14px 0 0; font-weight: 700; }
+.bl-small { margin: 14px 0 0; font-size: 12.5px; color: #666; line-height: 1.55; }
+.bl-stars { display: inline-flex; gap: 1px; vertical-align: -3px; }
+.bl-stars .bl-ic { width: 16px; height: 16px; }
+.bl-stars.one .off { display: none; }
+.bl-stars.big .bl-ic { width: 42px; height: 42px; }
+.bl-ic.on { fill: #e8b923; stroke: #a37b00; }
+.bl-ic.off { stroke: #bbb; }
+.bl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+.bl-h { margin: 0; font-size: 20px; font-weight: 800; }
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.bl-lv { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 86px; padding: 8px 4px; border: 2px solid #333; border-radius: 12px; background: var(--card); color: #222; cursor: pointer; }
+.bl-lv b { font-size: 24px; line-height: 1; }
+.bl-lv .nm { font-size: 12.5px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere; }
+.bl-lv.done { border-color: var(--green); }
+.bl-lv.locked { opacity: .45; border-style: dashed; cursor: default; }
+.bl-lv .lk { width: 18px; height: 18px; }
+
+/* 通關／失敗 */
+.bl-msg { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: auto; background: rgba(40, 36, 30, .22); }
+.bl-msg .bl-card { max-width: 430px; padding: 14px 16px; border: 2px solid #333; border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+.bl-msg .bl-h { font-size: 24px; }
+#blMsgStats { margin: 6px 0 10px; font-size: 14.5px; line-height: 1.6; }
+#blMsgStats .sub { color: #666; font-size: 13px; }
+#blMsgStats .good { color: var(--green); font-weight: 700; }
+.bl-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.bl-btns .bl-big { min-height: 42px; padding: 0 12px; font-size: 15px; }
+
+/* 提示 */
+.bl-tip { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 12px); padding: 0 0 0 10px; border-radius: 8px; background: rgba(34, 34, 34, .8); color: #fff; font-size: 12px; white-space: nowrap; }
+.bl-tip span { overflow: hidden; text-overflow: ellipsis; }
+.bl-tip button { min-width: 36px; min-height: 32px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
+.bl-toast { position: absolute; left: 50%; top: 10px; z-index: 6; max-width: 90%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: #222; color: #fff; font-size: 14px; text-align: center; pointer-events: none; }
+.bl-root:lang(ko) .bl-info span, .bl-root:lang(ko) .bl-card { word-break: keep-all; overflow-wrap: anywhere; }

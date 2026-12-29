@@ -1,0 +1,5 @@
+{ "id": "l01", "nameKey": "level.l01.name", "size": { "w": 1600, "h": 900 },
+  "spawn": { "x": 140, "y": 600, "dir": 1 }, "ink": 800,
+  "terrain": [ { "rect": [0, 600, 560, 300] }, { "rect": [800, 600, 800, 300] } ],
+  "goal": { "rect": [1380, 500, 120, 100] },
+  "objectives": [ { "type": "reach" } ], "stars": { "two": 0.7, "three": 0.4 } }

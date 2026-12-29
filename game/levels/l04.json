@@ -1,0 +1,5 @@
+{ "id": "l04", "nameKey": "level.l04.name", "size": { "w": 1600, "h": 900 },
+  "spawn": { "x": 100, "y": 650, "dir": 1 }, "ink": 700,
+  "terrain": [ { "rect": [0, 650, 1600, 250] }, { "rect": [1500, 350, 100, 300] } ],
+  "spawners": [ { "area": [40, 1480], "y": -40, "start": 1.0, "every": 0.3, "until": 16, "r": [14, 22], "seed": 4 } ],
+  "objectives": [ { "type": "survive", "time": 15 } ], "stars": { "two": 0.7, "three": 0.4 } }
