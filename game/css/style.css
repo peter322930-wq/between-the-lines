@@ -25,7 +25,7 @@
 .bl-sandbox .bl-sb { display: inline-flex; }
 
 /* 畫布：16:9，太高就被螢幕高度限制（旁邊留白） */
-.bl-view { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100vh - var(--hudh, 56px) - 4px); max-height: calc(100svh - var(--hudh, 56px) - 4px); }
+.bl-view { container-type: size; position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100vh - var(--hudh, 56px) - 4px); max-height: calc(100svh - var(--hudh, 56px) - 4px); }
 #blCv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 /* 全螢幕（或 iPhone 的假全螢幕） */
@@ -84,6 +84,20 @@ html.bl-noscroll, html.bl-noscroll body { overflow: hidden; }
 #blMsgStats .good { color: var(--green); font-weight: 700; }
 .bl-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .bl-btns .bl-big { min-height: 42px; padding: 0 12px; font-size: 15px; }
+.bl-msg .wjend { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ccc5b4; }
+/* 矮畫面（手機直拿、橫拿、小視窗）：標題和成績左右排、按鈕縮小，按鈕不用捲就看得到 */
+@container (max-height: 460px) {
+  .bl-msg .bl-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; max-width: 520px; padding: 10px 12px; }
+  .bl-msg .bl-h { font-size: 20px; }
+  .bl-stars.big .bl-ic { width: 30px; height: 30px; }
+  #blMsgStats { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 13px; line-height: 1.45; text-align: left; }
+  #blMsgStats .sub { font-size: 12.5px; }
+  .bl-btns { grid-column: 1 / -1; margin-top: 4px; }
+  .bl-btns .bl-big { flex: 1 1 auto; min-height: 40px; padding: 0 9px; gap: 5px; font-size: 14px; }
+  .bl-btns .bl-big .bl-ic { width: 17px; height: 17px; }
+  .bl-msg .wjend { grid-column: 1 / -1; margin-top: 6px; padding-top: 8px; gap: 4px; }
+}
+@container (max-width: 400px) and (max-height: 460px) { .bl-btns { gap: 5px; } .bl-btns .bl-big { padding: 0 5px; font-size: 13px; } .bl-btns .bl-big .bl-ic { display: none; } .bl-msg .bl-card { padding: 8px 10px; } }
 
 /* 提示 */
 .bl-tip { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 12px); padding: 0 0 0 10px; border-radius: 8px; background: rgba(34, 34, 34, .8); color: #fff; font-size: 12px; white-space: nowrap; }

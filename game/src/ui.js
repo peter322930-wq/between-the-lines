@@ -163,7 +163,7 @@ export class UIManager {
     if (h.goal !== goal) { h.goal = goal; $('blGoal').textContent = goal }
   }
 
-  hideResult () { $('blMsg').hidden = true }
+  hideResult () { $('blMsg').hidden = true; if (this._end) { this._end.remove(); this._end = null } }
   get resultShown () { return !$('blMsg').hidden }
 
   /** 通關／失敗畫面 */
@@ -187,6 +187,14 @@ export class UIManager {
     btn('msg.clear', 'trash', () => g.clearAll())
     btn('msg.levels', 'layout-grid', () => g.menu('levels'))
     $('blMsg').hidden = false
+    // 12-31 過關後推薦一個別的作品（卡片由創意廣場 bar.js 產生，單獨跑原型時沒有）：畫面夠高放進視窗，手機直放時視窗只有兩百多 px 高，放到遊戲下面
+    if (r.win && window.wjEnd) {
+      if (this._end) this._end.remove()
+      this._end = document.createElement('div')
+      const vh = $('blView').clientHeight, below = !this.full && innerHeight > innerWidth && vh < 420
+      if (below) { this._end.setAttribute('translate', 'no'); this._end.style.margin = '14px 0 0'; this.root.after(this._end) } else $('blMsg').firstElementChild.append(this._end)
+      window.wjEnd(this._end, { slim: !below && vh < 300 })
+    }
   }
 
   toast (k, vars) {
