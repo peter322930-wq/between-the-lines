@@ -17,8 +17,8 @@ export const CFG = {
   // 自由沙盒的上限（物件＝木箱＋石球；線條碰撞體一段約 2 個）
   sandbox: { maxObjects: 40, maxSticks: 5, maxLineBodies: 1600, box: 46, ball: 24 },
   colors: {
-    paper: '#f4f1e8', grid: 'rgba(0,0,0,0.035)', terrain: '#55585c', line: '#2a6fdb', linePreview: 'rgba(42,111,219,0.45)',
+    paper: '#f4f1e8', grid: 'rgba(0,0,0,0.035)', terrain: '#55585c', line: '#2860cf', linePreview: 'rgba(40,96,207,0.5)',
     danger: '#d33', goal: '#2a9d4b', noDraw: 'rgba(211,51,51,0.10)', stick: '#111', box: '#a9743b', stone: '#8a8d91',
-    rock: '#6f6a64', cargo: '#2a9d4b', item: '#e8b923',
+    rock: '#6f6a64', cargo: '#2f9d5c', item: '#e8b923',
   },
 }

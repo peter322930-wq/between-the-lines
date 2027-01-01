@@ -13,6 +13,7 @@ import { SpawnerManager } from './spawner.js'
 import { SandboxManager } from './sandbox.js'
 import { UIManager } from './ui.js'
 import { Save } from './save.js'
+import { Effects } from './fx.js'
 
 const qs = new URLSearchParams(location.search)
 // 關卡檔的網址版本（上線時 build.mjs 會換成真的版本號，避免瀏覽器拿到舊關卡）
@@ -32,6 +33,7 @@ class Game {
     this.draw = new DrawingManager(this)
     this.ink = new InkManager(this)
     this.sandbox = new SandboxManager(this)
+    this.fx = new Effects(this)
     this.render = new Renderer(this.ui.canvas, this)
     this.input = new InputManager(this.ui.canvas, this)
     this.last = performance.now()
@@ -130,11 +132,12 @@ class Game {
 
   loop (ts) {
     const dt = Math.min(100, ts - this.last); this.last = ts
+    const soft = this.fx.step(dt / 1000) * 1000 // 倒下那一下會頓一下：只給結束後的動畫用，遊戲進行中照真實時間
     if (this.state === 'running') {
       for (let k = 0; k < this.speed && this.state === 'running'; k++) this.phys.step(dt, ms => this._onStep(ms))
-    } else if (this.state === 'over' && ts - this.overAt < 1500) this.phys.step(dt, () => this.spawner.step(0)) // 倒下／勝利的動畫再跑一下（落石照樣碎掉，不再掉新的）
+    } else if (this.state === 'over' && ts - this.overAt < 1500) this.phys.step(soft, () => this.spawner.step(0)) // 倒下／勝利的動畫再跑一下（落石照樣碎掉，不再掉新的）
     if (this.state === 'over' && this.result && !this.ui.resultShown && ts - this.overAt >= 700) this.ui.showResult(this.result)
-    if (!this.ui.covering && this.level) { this.ui.hud(); this.render.draw() } // 選單蓋住時不畫（省電）
+    if (!this.ui.covering && this.level) { this.fx.observe(); this.ui.hud(dt / 1000); this.render.draw(dt / 1000) } // 選單蓋住時不畫（省電）
     requestAnimationFrame(t2 => this.loop(t2))
   }
 

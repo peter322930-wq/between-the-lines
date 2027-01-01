@@ -1,5 +1,5 @@
 /* 《一筆之間》：整個遊戲在 .bl-root 裡面（網站頁面上是一個區塊，全螢幕時蓋滿畫面） */
-.bl-root { --paper: #f4f1e8; --card: #fbf9f3; --blue: #2a6fdb; --green: #2a9d4b; position: relative; display: flex; flex-direction: column; background: #e9e5da; color: #222; border-radius: 12px; overflow: hidden; font-family: system-ui, "Noto Sans TC", "PingFang TC", sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; text-align: left; }
+.bl-root { --paper: #f6efdf; --card: #fffdf6; --blue: #2860cf; --green: #2b8f54; --ink: #2f3a4a; --edge: #c9bb9d; --shade: rgba(92, 70, 44, .26); --out: cubic-bezier(.22, 1, .36, 1); --back: cubic-bezier(.34, 1.56, .64, 1); position: relative; display: flex; flex-direction: column; background: #d9cdb4; color: var(--ink); border-radius: 12px; overflow: hidden; font-family: system-ui, "Noto Sans TC", "PingFang TC", sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; text-align: left; }
 .bl-root *, .bl-root *::before, .bl-root *::after { box-sizing: border-box; }
 .bl-root button { font: inherit; touch-action: manipulation; }
 .bl-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; width: 1em; height: 1em; }
@@ -34,13 +34,19 @@
 html.bl-noscroll, html.bl-noscroll body { overflow: hidden; }
 
 /* 選單（首頁、選關、設定）：蓋住整個遊戲區 */
-.bl-scr { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: auto; background: var(--paper); background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px); background-size: 28px 28px; }
+.bl-scr { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: auto; }
 .bl-scr[hidden], .bl-msg[hidden], .bl-tip[hidden], .bl-toast[hidden] { display: none; }
 .bl-card { width: 100%; max-width: 440px; margin: auto; text-align: center; }
 .bl-card.wide { max-width: 760px; }
-.bl-logo { display: flex; justify-content: center; align-items: flex-end; height: 46px; }
-.bl-logo .bl-ic { width: 40px; height: 40px; stroke-width: 2.2; position: relative; z-index: 1; margin-bottom: 4px; }
-.bl-logo i { display: block; width: 110px; height: 6px; margin-left: -75px; background: var(--blue); border-radius: 3px; transform: rotate(-5deg); }
+/* 首頁標誌：火柴人跑過一條剛畫好的線 */
+.bl-logo { position: relative; width: 240px; height: 64px; margin: 0 auto; }
+.bl-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
+.bl-logo .g { fill: #43536a; } .bl-logo .t { stroke: #a9bccd; stroke-width: 3; stroke-linecap: butt; } .bl-logo .s { stroke: var(--shade); stroke-width: 7; }
+.bl-logo .l { stroke: var(--blue); stroke-width: 7; stroke-dasharray: 1; animation: bl-ink .8s .25s var(--out) backwards; }
+.bl-logo i { position: absolute; left: 10px; bottom: 20px; width: 34px; height: 43px; background-size: 800% 100%; animation: bl-run .62s steps(8) infinite, bl-cross 4.6s .9s linear infinite backwards; }
+@keyframes bl-ink { from { stroke-dashoffset: 1; } }
+@keyframes bl-run { to { background-position-x: -272px; } }
+@keyframes bl-cross { 0% { transform: none; opacity: 0; } 8%, 90% { opacity: 1; } 100% { transform: translateX(186px); opacity: 0; } }
 .bl-title { margin: 2px 0 0; font-size: clamp(26px, 4.6vw, 40px); font-weight: 800; letter-spacing: .05em; line-height: 1.15; }
 .bl-sub { margin: 4px 0 12px; color: #555; font-size: 14px; }
 .bl-big { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 2px solid #333; border-radius: 12px; background: var(--card); color: #222; font-size: 16px; font-weight: 600; cursor: pointer; line-height: 1.2; }
@@ -105,3 +111,55 @@ html.bl-noscroll, html.bl-noscroll body { overflow: hidden; }
 .bl-tip button { min-width: 36px; min-height: 32px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
 .bl-toast { position: absolute; left: 50%; top: 10px; z-index: 6; max-width: 90%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: #222; color: #fff; font-size: 14px; text-align: center; pointer-events: none; }
 .bl-root:lang(ko) .bl-info span, .bl-root:lang(ko) .bl-card { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ── 畫面升級：層次、按下去的回饋、出場動畫 ── */
+.bl-root button, .bl-info, #blInkTxt, #blMsgStats { font-variant-numeric: tabular-nums; }
+.bl-scene { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; display: none; }
+.bl-menu .bl-scene { display: block; }
+.bl-hud { background: linear-gradient(#fbf5e6, #eee2c9); box-shadow: inset 0 -1px 0 var(--edge); }
+.bl-info { color: #556172; letter-spacing: .01em; }
+.bl-info b { color: var(--ink); font-size: 15.5px; font-weight: 800; letter-spacing: .02em; }
+.bl-ink { border-color: var(--ink); background: #e6dac0; box-shadow: inset 0 2px 3px rgba(60, 44, 26, .25); }
+#blInkFill { background: linear-gradient(#5b92f0, #2860cf 55%, #1f4fb0); transition: none; }
+#blInkFill.low { background: linear-gradient(#ee7a62, #d8402f 55%, #b02f21); animation: bl-low .9s ease-in-out infinite alternate; }
+#blInkTxt { font-weight: 700; color: var(--ink); text-shadow: 0 0 3px #fffdf6, 0 0 3px #fffdf6, 0 0 4px #fffdf6; }
+@keyframes bl-low { to { filter: brightness(1.25); } }
+/* 按鈕：下緣厚一點，按下去真的會陷下去 */
+.bl-b, .bl-big, .bl-lv { border-color: var(--ink); color: var(--ink); box-shadow: 0 3px 0 rgba(47, 58, 74, .85), 0 6px 10px var(--shade); transition: transform .14s var(--out), box-shadow .14s var(--out), background-color .18s, border-color .18s, color .18s; }
+.bl-b { border-width: 1.5px; box-shadow: 0 2px 0 rgba(47, 58, 74, .8), 0 4px 7px var(--shade); }
+.bl-b.on, .bl-b.main, .bl-big.main { color: #fff; }
+.bl-b.on { border-color: #1d4699; background: linear-gradient(#3f78e2, #2860cf); box-shadow: 0 2px 0 #1d4699, 0 4px 7px var(--shade); }
+.bl-b.main, .bl-big.main { border-color: #1b6439; background: linear-gradient(#36a365, #27814b); box-shadow: 0 3px 0 #1b6439, 0 6px 12px rgba(27, 100, 57, .3); }
+.bl-b.main.pause { border-color: #946300; background: linear-gradient(#efb52c, #d39509); box-shadow: 0 2px 0 #946300, 0 4px 7px var(--shade); color: #2b2005; }
+.bl-big.danger { border-color: #a82b1d; color: #a82b1d; box-shadow: 0 3px 0 #a82b1d, 0 6px 10px var(--shade); }
+@media (hover: hover) { .bl-b:hover, .bl-big:hover, .bl-lv:not(.locked):hover { transform: translateY(-1px); } .bl-lv:not(.locked):hover { background: #fff; } }
+.bl-b:active, .bl-big:active, .bl-lv:not(.locked):active { transform: translateY(2px) scale(.97); box-shadow: 0 0 0 rgba(47, 58, 74, .85), 0 1px 3px var(--shade); transition-duration: .04s; }
+.bl-b.on .bl-ic { animation: bl-pop .3s var(--back); }
+@keyframes bl-pop { from { transform: scale(.7); } }
+/* 選單：字放在半透明的紙上，後面的山才不會干擾閱讀 */
+.bl-scr .bl-card { padding: 14px 18px 16px; border-radius: 18px; background: rgba(255, 252, 243, .8); box-shadow: 0 1px 0 #fff inset, 0 14px 34px rgba(92, 70, 44, .24); }
+.bl-title { color: var(--ink); font-weight: 900; letter-spacing: .08em; text-indent: .08em; }
+.bl-sub { color: #56606d; } .bl-small, #blMsgStats .sub { color: #5f6670; } .bl-foot { color: #4f5966; }
+.bl-langs button { border-color: #a79b82; color: var(--ink); transition: background-color .18s; } .bl-langs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+.bl-lv.done { border-color: #1b6439; box-shadow: 0 3px 0 #1b6439, 0 6px 10px var(--shade); } .bl-lv.done b { color: #1b6439; }
+.bl-lv.locked { opacity: 1; background: rgba(238, 227, 203, .7); border-color: #a99d85; color: #6b6350; box-shadow: none; }
+.bl-lv b { font-size: 26px; font-weight: 900; }
+.bl-scr .bl-card { animation: bl-rise .45s var(--out) backwards; }
+.bl-lv { animation: bl-rise .4s var(--out) backwards; }
+.bl-lv:nth-child(2) { animation-delay: 30ms; } .bl-lv:nth-child(3) { animation-delay: 60ms; } .bl-lv:nth-child(4) { animation-delay: 90ms; } .bl-lv:nth-child(5) { animation-delay: 120ms; } .bl-lv:nth-child(6) { animation-delay: 150ms; } .bl-lv:nth-child(7) { animation-delay: 180ms; } .bl-lv:nth-child(8) { animation-delay: 210ms; } .bl-lv:nth-child(9) { animation-delay: 240ms; } .bl-lv:nth-child(10) { animation-delay: 270ms; }
+@keyframes bl-rise { from { opacity: 0; transform: translateY(14px); } }
+/* 過關視窗：彈出來，星星一顆一顆蓋上去 */
+.bl-msg { background: rgba(58, 44, 26, .3); animation: bl-fade .25s ease-out; }
+.bl-msg .bl-card { --top: var(--green); padding-top: 18px; border: 0; border-radius: 16px; background: linear-gradient(var(--top) 6px, var(--card) 6px); box-shadow: 0 2px 0 var(--edge), 0 18px 44px rgba(58, 40, 20, .4); animation: bl-card .42s var(--back); }
+.bl-msg.lose .bl-card { --top: #d8402f; }
+.bl-msg .bl-h { font-size: 26px; font-weight: 900; letter-spacing: .04em; }
+.bl-stars.big .bl-ic { animation: bl-star .45s var(--back) backwards; } .bl-stars.big .bl-ic:nth-child(1) { animation-delay: .18s; } .bl-stars.big .bl-ic:nth-child(2) { animation-delay: .36s; } .bl-stars.big .bl-ic:nth-child(3) { animation-delay: .54s; }
+.bl-stars.big .bl-ic.on { filter: drop-shadow(0 2px 0 #a37b00) drop-shadow(0 3px 5px rgba(163, 123, 0, .4)); }
+@keyframes bl-fade { from { opacity: 0; } }
+@keyframes bl-card { from { opacity: 0; transform: translateY(18px) scale(.9); } }
+@keyframes bl-star { from { opacity: 0; transform: scale(2.2) rotate(-35deg); } }
+.bl-toast { background: var(--ink); box-shadow: 0 6px 16px rgba(58, 40, 20, .35); animation: bl-toast .3s var(--back); }
+@keyframes bl-toast { from { opacity: 0; transform: translate(-50%, -12px); } }
+@media (max-height: 500px), (max-width: 480px) { .bl-scr .bl-card { padding: 8px 16px 10px; } .bl-logo { height: 48px; width: 180px; } .bl-logo i { left: 7px; bottom: 15px; width: 26px; height: 33px; } @keyframes bl-run { to { background-position-x: -208px; } } @keyframes bl-cross { 0% { transform: none; opacity: 0; } 8%, 90% { opacity: 1; } 100% { transform: translateX(140px); opacity: 0; } } .bl-sub { margin: 2px 0 8px; } }
+@media (max-width: 480px) { .bl-scr { padding: 5px; } .bl-scr .bl-card { padding: 5px 12px; } .bl-title { font-size: 24px; } .bl-sub { margin: 0 0 6px; font-size: 13px; } #blHPlay { min-height: 48px; } .bl-langs { gap: 3px; margin-top: 9px; } .bl-langs > .bl-ic { display: none; } .bl-langs button { padding: 0 8px; } .bl-row { margin-top: 7px; } .bl-foot { margin-top: 2px; } }
+@media (prefers-reduced-motion: reduce) { .bl-root *, .bl-root *::before { animation: none !important; transition: none !important; } .bl-logo i { left: 42%; } }

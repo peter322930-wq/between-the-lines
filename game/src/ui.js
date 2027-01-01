@@ -3,13 +3,16 @@
 import { t, LANGS, lang, setLang, applyTitles } from './i18n.js'
 import { icon } from './icons.js'
 import { Save } from './save.js'
+import { paintMenu } from './scene.js'
+
+const S = window.WJ.scene
 
 const $ = id => document.getElementById(id)
 const starRow = (n, cls = '') => '<span class="bl-stars ' + cls + '">' + [0, 1, 2].map(i => icon('star', i < n ? 'on' : 'off')).join('') + '</span>'
 
 export class UIManager {
   constructor (g, root) {
-    this.g = g; this.root = root; this.screen = null; this._hud = {}; this._tipOff = false
+    this.g = g; this.root = root; this.screen = null; this._hud = {}; this._tipOff = false; this._ink = S.roller(100, { bump: 0 })
     root.classList.add('bl-root'); root.setAttribute('translate', 'no'); root.lang = { 'zh-TW': 'zh-Hant', 'zh-CN': 'zh-Hans' }[lang] || lang
     const B = (id, ic, title, cls = '') => `<button type="button" id="${id}" class="bl-b ${cls}" data-i18n-title="${title}">${icon(ic)}</button>`
     root.innerHTML = `
@@ -28,8 +31,9 @@ export class UIManager {
   <div class="bl-toast" id="blToast" hidden></div>
   <div class="bl-msg" id="blMsg" hidden><div class="bl-card"><div id="blMsgTitle" class="bl-h"></div><div id="blMsgStars"></div><div id="blMsgStats"></div><div id="blMsgBtns" class="bl-btns"></div></div></div>
 </div>
+<canvas class="bl-scene" id="blScene" aria-hidden="true"></canvas>
 <div class="bl-scr" id="blHome"><div class="bl-card">
-  <div class="bl-logo" aria-hidden="true">${icon('stick')}<i></i></div>
+  <div class="bl-logo" aria-hidden="true"><svg viewBox="0 0 240 64"><path class="g" d="M0 46H64V64H0ZM176 46H240V64H176Z"/><path class="t" d="M0 47.5H64M176 47.5H240"/><path class="s" d="M54 50Q120 46 186 50"/><path class="l" pathLength="1" d="M54 43.5Q120 41 186 43.5"/></svg><i style="background-image:url(${(window.BL_BASE || '') + 'img/runner.png?v=1'})"></i></div>
   <h2 class="bl-title" data-i18n="game.title"></h2>
   <p class="bl-sub" data-i18n="game.sub"></p>
   <button type="button" class="bl-big main" id="blHPlay">${icon('play')}<span data-i18n="home.play"></span><small id="blHNext"></small></button>
@@ -56,7 +60,7 @@ export class UIManager {
     // 畫布最高＝螢幕高度扣掉工具列實際高度（工具列在窄螢幕會換行）
     const hud = root.querySelector('.bl-hud'), setH = () => root.style.setProperty('--hudh', hud.offsetHeight + 'px')
     if (window.ResizeObserver) new ResizeObserver(setH).observe(hud); setH()
-    window.addEventListener('resize', () => this._tip())
+    window.addEventListener('resize', () => { this._tip(); if (this.covering) paintMenu($('blScene')) })
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && this.full && this._fsApi) this.setFull(false) })
   }
 
@@ -99,6 +103,7 @@ export class UIManager {
     $('blHome').hidden = name !== 'home'; $('blLevels').hidden = name !== 'levels'; $('blSet').hidden = name !== 'settings'
     this.root.classList.toggle('bl-menu', !!name)
     document.body.classList.toggle('bl-ingame', !name)
+    if (name) paintMenu($('blScene'))
     if (name === 'home') this._fillHome()
     if (name === 'levels') this._fillLevels()
     this._tip()
@@ -140,7 +145,10 @@ export class UIManager {
     this._hud = {}
   }
 
-  setTitle (s) { $('blName').textContent = s }
+  setTitle (s) {
+    $('blName').textContent = s
+    if (!S.calm() && this.canvas.animate) this.canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: S.css.out }) // 換關淡入（不動位置，畫線座標才不會偏）
+  }
 
   playBtn () {
     const b = $('blPlay'), run = this.g.state === 'running'
@@ -149,10 +157,13 @@ export class UIManager {
   }
 
   /** 每一格更新 HUD（有變才動 DOM） */
-  hud () {
+  hud (sec = 0) {
     const g = this.g, ink = g.ink, h = this._hud
     const used = ink.used + g.draw.pendingLen
-    const pct = ink.limited ? Math.max(0, Math.round((1 - used / ink.max) * 100)) : -1
+    const real = ink.limited ? Math.max(0, Math.round((1 - used / ink.max) * 100)) : -1, R = this._ink
+    // 畫線時墨水照實扣；復原、清掉那種一次跳很多的用滾的
+    if (real < 0 || h.pct === undefined || (Math.abs(real - R.target) <= 3 && Math.abs(R.value - R.target) < 1)) R.jump(real); else R.set(real)
+    R.step(sec); const pct = Math.round(R.value)
     if (h.pct !== pct) {
       h.pct = pct
       $('blInkFill').style.width = (pct < 0 ? 100 : pct) + '%'
@@ -172,10 +183,10 @@ export class UIManager {
     $('blMsgTitle').textContent = r.win ? t('msg.win') : t('msg.dead')
     $('blMsgStars').innerHTML = r.win ? starRow(r.stars, 'big') : ''
     const box = $('blMsgStats'); box.innerHTML = ''
-    const line = (s, cls) => { const d = document.createElement('div'); d.textContent = s; if (cls) d.className = cls; box.appendChild(d) }
+    const line = (s, cls) => { const d = document.createElement('div'); d.textContent = s; if (cls) d.className = cls; box.appendChild(d); return d }
     if (r.win) {
-      line(`${t('msg.inkUsed')}：${Math.round(r.used)}（${Math.round(r.ratio * 100)}%）`)
-      line(`${t('msg.time')}：${r.time.toFixed(1)}s`)
+      S.countTo(line(''), r.used, { sec: 0.7, bump: false, fmt: v => `${t('msg.inkUsed')}：${Math.round(v)}（${Math.round(r.ratio * (r.used ? v / r.used : 1) * 100)}%）` })
+      S.countTo(line(''), r.time, { sec: 0.7, bump: false, fmt: v => `${t('msg.time')}：${v.toFixed(1)}s` })
       line(`${t('msg.best')}：${'★'.repeat(r.rec.stars)}｜${r.rec.bestInk}｜${r.rec.bestTime}s` + (r.newBest.stars || r.newBest.ink || r.newBest.time ? `  ${t('msg.newBest')}` : ''), 'sub')
       if (r.stars < 3) line(t(r.stars < 2 ? 'msg.star2' : 'msg.star3', { p: Math.round((r.stars < 2 ? (st.two ?? 0.7) : (st.three ?? 0.4)) * 100) }), 'sub')
       if (g.idx + 1 >= g.levelIds.length) line(t('msg.allDone'), 'good')
@@ -186,7 +197,7 @@ export class UIManager {
     btn('msg.retry', 'rotate-ccw', () => g.reset(), r.win ? '' : 'main')
     btn('msg.clear', 'trash', () => g.clearAll())
     btn('msg.levels', 'layout-grid', () => g.menu('levels'))
-    $('blMsg').hidden = false
+    $('blMsg').classList.toggle('lose', !r.win); $('blMsg').hidden = false
     // 12-31 過關後推薦一個別的作品（卡片由創意廣場 bar.js 產生，單獨跑原型時沒有）：畫面夠高放進視窗，手機直放時視窗只有兩百多 px 高，放到遊戲下面
     if (r.win && window.wjEnd) {
       if (this._end) this._end.remove()

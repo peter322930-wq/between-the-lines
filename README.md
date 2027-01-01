@@ -33,10 +33,11 @@ game/
     stickman.js     火柴人：沿著地面切線走、判斷能不能爬、撞牆停下
     level.js、objective.js、spawner.js  關卡、過關條件、落石之類的機關
     render.js、ui.js、input.js          畫面、介面、滑鼠和觸控
+    scene.js、fx.js 水彩背景；粒子、震動這些回饋（網址加 ?juice=0 可以關掉，過關結果一樣）
     i18n/           五種語言
   img/runner.png    火柴人跑步動畫（8 格，一格 76×96；網址加 #oldrunner 換回線條畫的火柴人）
   levels/           關卡 JSON（加關卡不用改程式，看 levels/README.md）
-  vendor/           Matter.js 0.20.0（MIT）
+  vendor/           Matter.js 0.20.0（MIT）、wj-juice.js 和 wj-scene.js（自己寫的打擊感和場景小工具）
 tests/
   test_helper.js    在瀏覽器裡用真的指標事件畫線、跑模擬
   solutions.js      每關一種驗證過的解法（有雷！）＋ __regress(1, 10) 一次跑完全部關卡
